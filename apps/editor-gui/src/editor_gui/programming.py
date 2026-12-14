@@ -9,6 +9,7 @@ editor shows.
 from __future__ import annotations
 
 import contextlib
+import os
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
@@ -521,7 +522,9 @@ async def _route_limited(
     interface_max_apdu_length: int | None,
 ) -> int | None:
     """The interface's maximum APDU length, lowered to what the couplers pass (#245)."""
-    if not couplers:
+    # With a limit set by hand the couplers are not asked: reading the KNX/IP router the
+    # tunnel runs over makes some routers drop the tunnel seconds later.
+    if not couplers or os.environ.get("XKNX_EDITOR_MAX_APDU", "").isdigit():
         return interface_max_apdu_length
     from xknxeditor.download.session import management_session
 

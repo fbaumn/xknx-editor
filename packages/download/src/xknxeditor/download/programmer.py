@@ -850,7 +850,9 @@ class DeviceProgrammer:
         assert isinstance(payload, MemoryResponse | UserMemoryResponse)
         if payload.address != address or payload.count != len(payload.data):
             raise VerificationError(
-                f"memory response address/count mismatch at {address:#06x}"
+                f"memory response address/count mismatch at {address:#06x}: asked {count}, "
+                f"got address {payload.address:#06x}, count {payload.count}, "
+                f"{len(payload.data)} octet(s)"
             )
         if len(payload.data) > count:
             raise VerificationError(

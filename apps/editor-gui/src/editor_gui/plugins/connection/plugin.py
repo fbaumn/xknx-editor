@@ -1616,6 +1616,10 @@ class ConnectionPlugin:
                         "interface max APDU length not reported, using standard frames",
                         length=interface_apdu,
                     )
+            interface_apdu = interface_apdu_limit(
+                interface_apdu,
+                tunnelling=usb is not None or self._connection_type in _TUNNEL_TYPES,
+            )
             self._api.connection.interface_max_apdu_length = interface_apdu
             self._api.connection.interface_name = (
                 self._gateway_info.name

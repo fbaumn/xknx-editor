@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -167,9 +168,14 @@ def interface_apdu_limit(reported: int | None, *, tunnelling: bool) -> int | Non
     connection stays at the standard frame length, the only one every interface carries.
     Routing is left unlimited (``None``).
     """
-    if reported is not None:
-        return reported
-    return STANDARD_FRAME_APDU_LENGTH if tunnelling else None
+    limit = reported
+    if limit is None and tunnelling:
+        limit = STANDARD_FRAME_APDU_LENGTH
+    # A server may report more than it carries reliably; XKNX_EDITOR_MAX_APDU lowers it.
+    override = os.environ.get("XKNX_EDITOR_MAX_APDU", "")
+    if override.isdigit() and int(override) >= STANDARD_FRAME_APDU_LENGTH:
+        limit = int(override) if limit is None else min(limit, int(override))
+    return limit
 
 
 async def read_interface_max_apdu_length(interface: Interface | None) -> int | None:
